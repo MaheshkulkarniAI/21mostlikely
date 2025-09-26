@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>21 Most Likely – Product, Roadmap & GTM</title>
+  <style>
+    :root{
+      --bg:#0b1020;          /* canvas */
+      --card:#121935;        /* slide bg */
+      --ink:#eaf0ff;         /* primary text */
+      --muted:#9fb0ff;       /* secondary text */
+      --accent:#6ea8ff;      /* accents */
+      --accent-2:#89ffcb;    /* accents alt */
+      --danger:#ff6b6b;
+      --ok:#3ddc97;
+      --warn:#ffd166;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1200px 800px at 20% -10%, #1a2457 0%, #0f1433 35%, var(--bg) 70%), var(--bg);
+      color:var(--ink);
+      font:16px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+      overflow:hidden;
+    }
+    /* Top chrome */
+    .chrome{position:fixed; inset:0 0 auto 0; height:64px; display:flex; align-items:center; gap:12px; padding:12px 20px; background:linear-gradient(180deg, rgba(12,17,40,.85), rgba(12,17,40,.25)); backdrop-filter: blur(6px); border-bottom:1px solid rgba(255,255,255,.06); z-index:50}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand .logo{width:34px; height:34px; border-radius:10px; background:conic-gradient(from 210deg, var(--accent), var(--accent-2), #b388ff, var(--accent)); box-shadow:0 0 0 2px rgba(255,255,255,.08) inset}
+    .brand .title{font-weight:700; letter-spacing:.2px}
+    .chrome .spacer{flex:1}
+    .chrome button{all:unset; cursor:pointer; padding:8px 12px; border-radius:10px; color:var(--ink); border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04)}
+    .chrome button:hover{background:rgba(255,255,255,.08)}
+    .progress{position:fixed; left:0; right:0; top:64px; height:3px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin:left center; transform:scaleX(0); z-index:40}
+
+    /* Deck */
+    main#deck{position:fixed; inset:67px 0 0 0; padding:28px; display:grid; place-items:center}
+    .slide{width:min(1200px, 92vw); height:min(680px, calc(100vh - 120px)); background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.08); border-radius:22px; box-shadow:0 18px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.03) inset; display:flex; flex-direction:column; padding:28px 32px; overflow:auto}
+    .slide h1,.slide h2,.slide h3{margin:0 0 10px}
+    .slide h1{font-size:34px; line-height:1.15}
+    .slide h2{font-size:22px; color:var(--muted); font-weight:600}
+    .slide h3{font-size:18px; color:var(--muted)}
+    .pill{display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.3px; text-transform:uppercase; padding:6px 10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:999px; color:var(--muted)}
+
+    .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:12px}
+    .card{background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:14px 14px 12px}
+    .card h4{margin:0 0 6px; font-size:16px}
+    .card p{margin:0; font-size:14px; color:#dce6ffcc}
+    .kpi{display:flex; gap:18px; flex-wrap:wrap; margin-top:10px}
+    .kpi .chip{padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12)}
+
+    .two-col{display:grid; grid-template-columns:1.1fr .9fr; gap:18px}
+    .ul{margin:10px 0 0 0; padding-left:18px}
+    .ul li{margin:6px 0}
+    .note{font-size:13px; color:#cfe1ff99; margin-top:8px}
+
+    .footer{margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:12px; color:#cfe1ff99; font-size:13px}
+    .dots{display:flex; gap:6px}
+    .dot{width:7px; height:7px; border-radius:50%; background:#ffffff22}
+    .dot.active{background:linear-gradient(90deg, var(--accent), var(--accent-2))}
+
+    /* TOC */
+    dialog#toc{border:none; border-radius:16px; background:#0f1433; color:var(--ink); width:min(900px, 92vw); padding:14px 16px; box-shadow:0 30px 100px rgba(0,0,0,.5)}
+    #toc h3{margin:8px 0 12px}
+    #toc .toc-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px}
+    #toc .toc-item{padding:10px 12px; border-radius:12px; background:#0b1026; border:1px solid rgba(255,255,255,.08); cursor:pointer}
+    #toc .toc-item:hover{background:#12193a}
+
+    /* Controls hint */
+    .hint{position:fixed; right:16px; bottom:16px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); color:var(--ink); padding:10px 12px; border-radius:12px; font-size:12px}
+
+    /* Print */
+    @media print{
+      body{background:#fff; color:#111; overflow:visible}
+      .chrome,.progress,.hint{display:none}
+      main#deck{position:static; padding:0}
+      .slide{break-inside:avoid; width:auto; height:auto; box-shadow:none; border:1px solid #eee; color:#111; background:#fff}
+      .card{background:#f7f9ff}
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="title">21 Most Likely – Product, Roadmap & GTM</div>
+    </div>
+    <div class="spacer"></div>
+    <button id="btn-prev" title="Prev (←)">◀</button>
+    <button id="btn-next" title="Next (→)">▶</button>
+    <button id="btn-toc" title="Table of Contents">☰ TOC</button>
+    <button id="btn-print" title="Export to PDF">⎙ PDF</button>
+  </div>
+  <div class="progress" id="progress"></div>
+
+  <main id="deck" tabindex="0">
+
+    <!-- 0. COVER -->
+    <section class="slide" data-title="Cover">
+      <span class="pill">CBSE Class 10 • Production App Blueprint</span>
+      <h1>21 Most Likely – Product, Roadmap & GTM</h1>
+      <h2>From demo to a scalable learning platform</h2>
+      <div class="kpi">
+        <div class="chip">🎯 Personalised AI Questioning</div>
+        <div class="chip">📈 Analytics for Students • Parents • Teachers</div>
+        <div class="chip">🧭 Roadmap: 2 weeks → 3 months</div>
+        <div class="chip">💰 Freemium + Schools Licensing</div>
+      </div>
+      <div class="footer"><span>Made for: CBSE Grade 10 (expandable)</span><span id="page">1</span></div>
+    </section>
+
+    <!-- 1. AUTH & PROFILES -->
+    <section class="slide" data-title="User Auth & Profiles">
+      <span class="pill">Key Feature 1</span>
+      <h1>🔐 User Authentication & Profiles</h1>
+      <div class="grid">
+        <div class="card"><h4>Fast Onboarding</h4><p>Student sign‑up via email/password + Social Login (Google, Facebook).</p></div>
+        <div class="card"><h4>Profiles</h4><p>Study preferences, board, subjects, goals, language (EN/HI).</p></div>
+        <div class="card"><h4>Dashboards</h4><p>Weak areas, recommendations, streaks, badges in one view.</p></div>
+        <div class="card"><h4>Streaks & Badges</h4><p>Daily study streaks and milestone achievements to build habit.</p></div>
+        <div class="card"><h4>Privacy & Security</h4><p>Secure sessions, salted hashes, device management, logout all.</p></div>
+        <div class="card"><h4>Parents & Teachers</h4><p>Optional linked profiles for monitoring and motivation.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: frictionless login, habit loops, personalised home.</span><span></span></div>
+    </section>
+
+    <!-- 2. DB & PROGRESS -->
+    <section class="slide" data-title="Database & Progress">
+      <span class="pill">Key Feature 2</span>
+      <h1>🗄️ Database & Progress Tracking</h1>
+      <div class="two-col">
+        <div>
+          <ul class="ul">
+            <li><b>Question History</b>: attempts, correctness, timestamps</li>
+            <li><b>Performance Analytics</b>: accuracy, speed, session length</li>
+            <li><b>Weak Areas</b>: topic‑wise proficiency models</li>
+            <li><b>Visual Progress</b>: charts for day/week/month trends</li>
+            <li><b>Bookmarks</b>: save tricky questions for spaced review</li>
+          </ul>
+          <p class="note">Storage model: Users, Attempts, Items, Tags, Concepts, Sessions.</p>
+        </div>
+        <div>
+          <div class="card"><h4>Data Model Highlights</h4><p>Event‑sourced attempts + aggregates for fast dashboards. Partitioned tables for scale. PII isolated in a protected schema.</p></div>
+          <div class="card" style="margin-top:10px"><h4>Charts</h4><p>Sparklines for streaks, area charts for accuracy/time, topic radar charts.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Outcome: trustworthy records + actionable insights.</span><span></span></div>
+    </section>
+
+    <!-- 3. GAMIFICATION -->
+    <section class="slide" data-title="Gamification">
+      <span class="pill">Key Feature 3</span>
+      <h1>🎮 Gamification & Engagement</h1>
+      <div class="grid">
+        <div class="card"><h4>Achievements</h4><p>100 Q solved, 7‑day streaks, accuracy milestones.</p></div>
+        <div class="card"><h4>Leaderboards</h4><p>School‑wise, city‑wise, friends. Anti‑cheat + anonymised options.</p></div>
+        <div class="card"><h4>Daily Challenges</h4><p>Limited‑time bonus questions + XP multipliers.</p></div>
+        <div class="card"><h4>Levels</h4><p>Bronze → Silver → Gold tiers unlock cosmetics and perks.</p></div>
+        <div class="card"><h4>Retention</h4><p>Smart nudges, calendar heatmaps, streak freeze tokens.</p></div>
+        <div class="card"><h4>Social</h4><p>Group challenges & friendly rivalries to boost practice time.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: stickiness without distraction.</span><span></span></div>
+    </section>
+
+    <!-- 4. QUESTION SYSTEM -->
+    <section class="slide" data-title="Question System">
+      <span class="pill">Key Feature 4</span>
+      <h1>📊 Advanced Question System</h1>
+      <div class="grid">
+        <div class="card"><h4>Difficulty Bands</h4><p>Easy/Medium/Hard with adaptive stepping.</p></div>
+        <div class="card"><h4>Question Types</h4><p>MCQ, Short, Long, Numerical, Diagrams (where applicable).</p></div>
+        <div class="card"><h4>Chapter Filters</h4><p>Chapter/topic tags mapped to CBSE syllabus.</p></div>
+        <div class="card"><h4>Previous Years</h4><p>PYQs curated with weightage markers.</p></div>
+        <div class="card"><h4>Mock Tests</h4><p>Full‑length timed tests with section‑wise splits.</p></div>
+        <div class="card"><h4>Review Mode</h4><p>Explanations, similar questions, error log.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: exam‑faithful practice with depth.</span><span></span></div>
+    </section>
+
+    <!-- 5. AI FEATURES -->
+    <section class="slide" data-title="AI Features">
+      <span class="pill">Key Feature 5</span>
+      <h1>🤖 Enhanced AI Features</h1>
+      <div class="two-col">
+        <div>
+          <ul class="ul">
+            <li><b>Personalised Generation</b> by weak areas & goals</li>
+            <li><b>Adaptive Difficulty</b> ramps complexity as skills improve</li>
+            <li><b>Performance Prediction</b> simulates exam outcomes</li>
+            <li><b>Study Plans</b> personalised schedules + spaced repetition</li>
+            <li><b>Explain Like I’m 15</b> stepwise solutions & concept refreshers</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card"><h4>Safety & QA</h4><p>Human‑in‑the‑loop audits, answer keys, rubric checks; flag/appeal flow.</p></div>
+          <div class="card" style="margin-top:10px"><h4>Latency Strategy</h4><p>Caching of popular variants, distill small models for on‑device/offline partials.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Outcome: tailored, trustworthy help—at scale.</span><span></span></div>
+    </section>
+
+    <!-- 6. MOBILE -->
+    <section class="slide" data-title="Mobile App">
+      <span class="pill">Key Feature 6</span>
+      <h1>📱 Mobile App Experience</h1>
+      <div class="grid">
+        <div class="card"><h4>Offline</h4><p>Downloadable packs: chapters, PYQs, mocks, explanations.</p></div>
+        <div class="card"><h4>Notifications</h4><p>Reminders, achievements, exam countdowns, challenge invites.</p></div>
+        <div class="card"><h4>Camera</h4><p>Scan handwritten answers for rubric‑based checks.</p></div>
+        <div class="card"><h4>Voice Notes</h4><p>Quick captures + auto‑transcripts tied to concepts.</p></div>
+        <div class="card"><h4>Dark Mode</h4><p>Reduced eye strain; OLED‑friendly.</p></div>
+        <div class="card"><h4>Sync</h4><p>Seamless web ↔ mobile progress and bookmarks.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: learning anywhere, anytime.</span><span></span></div>
+    </section>
+
+    <!-- 7. SCHOOLS & TEACHERS -->
+    <section class="slide" data-title="Schools & Teachers">
+      <span class="pill">Key Feature 7</span>
+      <h1>🏫 School & Teacher Suite</h1>
+      <div class="two-col">
+        <div>
+          <ul class="ul">
+            <li><b>Teacher Dashboard</b> with cohort analytics</li>
+            <li><b>Class Management</b> assignments by topic/difficulty</li>
+            <li><b>Reports</b> student and class‑level insights</li>
+            <li><b>Custom Banks</b> teachers add vetted questions</li>
+            <li><b>Parent Portal</b> progress, suggestions, alerts</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card"><h4>School Licensing</h4><p>SIS/LMS integrations, SSO, bulk provisioning, pricing tiers by seats.</p></div>
+          <div class="card" style="margin-top:10px"><h4>Data Controls</h4><p>FERPA‑style protections, consent flows, export & deletion tooling.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Outcome: measurable outcomes for institutions.</span><span></span></div>
+    </section>
+
+    <!-- 8. MONETISATION -->
+    <section class="slide" data-title="Monetisation">
+      <span class="pill">Key Feature 8</span>
+      <h1>💰 Monetisation</h1>
+      <div class="two-col">
+        <div>
+          <ul class="ul">
+            <li><b>Freemium</b>: core practice free; ads limited and age‑safe</li>
+            <li><b>Premium</b>: ₹299/mo • ₹2,999/year</li>
+            <li><b>Unlocks</b>: unlimited AI gen, advanced analytics, AI study plans, priority support, ad‑free</li>
+            <li><b>Institutional</b>: school seats & dashboards</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card"><h4>Upsell Moments</h4><p>When hitting limits, before exams, after improvement spikes, and on teacher invites.</p></div>
+          <div class="card" style="margin-top:10px"><h4>Payments</h4><p>UPI, cards, net‑banking, GST invoicing; family plan option.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Outcome: accessible entry, clear path to value.</span><span></span></div>
+    </section>
+
+    <!-- 9. SOCIAL LEARNING -->
+    <section class="slide" data-title="Social Learning">
+      <span class="pill">Key Feature 9</span>
+      <h1>🌐 Social Learning</h1>
+      <div class="grid">
+        <div class="card"><h4>Study Groups</h4><p>Create groups; share goals; schedule group mocks.</p></div>
+        <div class="card"><h4>Peer Discussion</h4><p>Threaded Q&A with moderation & teacher badges.</p></div>
+        <div class="card"><h4>Mentorship</h4><p>Senior students help juniors; kudos & certificates.</p></div>
+        <div class="card"><h4>Share Questions</h4><p>Deep links to interesting problems with context.</p></div>
+        <div class="card"><h4>Group Challenges</h4><p>Co‑op goals and friendly competitions.</p></div>
+        <div class="card"><h4>Safety</h4><p>Safe‑community guidelines; report/ban tooling.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: motivation through community.</span><span></span></div>
+    </section>
+
+    <!-- 10. ANALYTICS -->
+    <section class="slide" data-title="Analytics & Insights">
+      <span class="pill">Key Feature 10</span>
+      <h1>📈 Analytics & Insights</h1>
+      <div class="grid">
+        <div class="card"><h4>Trends</h4><p>Improvement curves, topic mastery, practice cadence.</p></div>
+        <div class="card"><h4>Difficulty Lens</h4><p>Which questions trip most learners; quality feedback loop.</p></div>
+        <div class="card"><h4>Patterns</h4><p>Best study times, ideal session lengths, fatigue signals.</p></div>
+        <div class="card"><h4>Predictions</h4><p>Exam performance ranges; confidence with guardrails.</p></div>
+        <div class="card"><h4>Recommender</h4><p>Next‑best topics, review queue, mock suggestions.</p></div>
+        <div class="card"><h4>Exports</h4><p>Teacher/parent PDFs and CSVs; anonymised research sets.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: from raw data to better outcomes.</span><span></span></div>
+    </section>
+
+    <!-- 11. EXAM PREP -->
+    <section class="slide" data-title="Exam Prep">
+      <span class="pill">Key Feature 11</span>
+      <h1>🎯 Exam Preparation</h1>
+      <ul class="ul">
+        <li><b>Mock Exam Mode</b> with CBSE‑faithful patterns</li>
+        <li><b>Time Management</b> with section timers & pacing tips</li>
+        <li><b>Benchmarking</b> vs cohort percentiles</li>
+        <li><b>Exam Day Tips</b> AI generated strategies & checklists</li>
+      </ul>
+      <div class="footer"><span>Outcome: confidence that converts to marks.</span><span></span></div>
+    </section>
+
+    <!-- 12. NOTIFICATIONS -->
+    <section class="slide" data-title="Smart Notifications">
+      <span class="pill">Key Feature 12</span>
+      <h1>🔔 Smart Notifications</h1>
+      <ul class="ul">
+        <li>Study reminders from personalised plans</li>
+        <li>Milestone celebrations & streak support</li>
+        <li>Weak‑area nudges with quick sessions</li>
+        <li>Exam countdowns & syllabus pacing</li>
+        <li>Motivational messages tuned to progress</li>
+      </ul>
+      <div class="footer"><span>Outcome: the right nudge at the right time.</span><span></span></div>
+    </section>
+
+    <!-- 13. CONTENT MGMT -->
+    <section class="slide" data-title="Content Management">
+      <span class="pill">Key Feature 13</span>
+      <h1>📚 Content Management</h1>
+      <div class="grid">
+        <div class="card"><h4>Question Bank</h4><p>Thousands of CBSE‑aligned items; constant refresh.</p></div>
+        <div class="card"><h4>Updates</h4><p>New patterns rolled out by season with change logs.</p></div>
+        <div class="card"><h4>Quality</h4><p>Expert reviews, difficulty audits, bias checks.</p></div>
+        <div class="card"><h4>Multilingual</h4><p>English & Hindi UI; content localisation roadmap.</p></div>
+        <div class="card"><h4>Accessibility</h4><p>Keyboard nav, screenreader labels, dyslexia‑friendly options.</p></div>
+        <div class="card"><h4>Attribution</h4><p>Clear syllabus mapping & references.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: credible, inclusive learning content.</span><span></span></div>
+    </section>
+
+    <!-- 14. SUCCESS TRACKING -->
+    <section class="slide" data-title="Success Tracking">
+      <span class="pill">Key Feature 14</span>
+      <h1>🏆 Success Tracking</h1>
+      <ul class="ul">
+        <li>Goal setting: daily/weekly targets</li>
+        <li>Progress visualised via charts & reports</li>
+        <li>Shareable milestones & success stories</li>
+        <li>Digital certificates for achievements</li>
+        <li>Parent/teacher reports with recommendations</li>
+      </ul>
+      <div class="footer"><span>Outcome: visible progress keeps momentum high.</span><span></span></div>
+    </section>
+
+    <!-- 15. TECH ENHANCEMENTS -->
+    <section class="slide" data-title="Tech Enhancements">
+      <span class="pill">Key Feature 15</span>
+      <h1>🔧 Technical Enhancements</h1>
+      <div class="grid">
+        <div class="card"><h4>Fast Loads</h4><p>Edge caching, prefetching, progressive hydration.</p></div>
+        <div class="card"><h4>Error Handling</h4><p>Graceful fallbacks when AI unavailable; retries & queues.</p></div>
+        <div class="card"><h4>Security</h4><p>Encrypted PII, role‑based access, audit logs.</p></div>
+        <div class="card"><h4>Scalability</h4><p>Horizontally scalable APIs; async workers; observability.</p></div>
+        <div class="card"><h4>APIs</h4><p>SDKs for partners; LMS connectors.</p></div>
+        <div class="card"><h4>Compliance</h4><p>Age‑appropriate design; consent; data deletion flows.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: reliable, responsible platform.</span><span></span></div>
+    </section>
+
+    <!-- 16. ROADMAP PHASE 1 -->
+    <section class="slide" data-title="Roadmap – Phase 1">
+      <span class="pill">Roadmap</span>
+      <h1>Phase 1 — Immediate (2 weeks)</h1>
+      <ul class="ul">
+        <li>User authentication system</li>
+        <li>Basic progress tracking</li>
+        <li>Question difficulty levels</li>
+        <li>Achievement system</li>
+      </ul>
+      <div class="footer"><span>Target: ship a sticky MVP with measurable learning.</span><span></span></div>
+    </section>
+
+    <!-- 17. ROADMAP PHASE 2 -->
+    <section class="slide" data-title="Roadmap – Phase 2">
+      <span class="pill">Roadmap</span>
+      <h1>Phase 2 — Short‑term (1 month)</h1>
+      <ul class="ul">
+        <li>Mobile app (core features)</li>
+        <li>Payment integration (UPI, cards, GST)</li>
+        <li>Advanced analytics</li>
+        <li>Social features (groups, sharing)</li>
+      </ul>
+      <div class="footer"><span>Target: monetisation + virality loops.</span><span></span></div>
+    </section>
+
+    <!-- 18. ROADMAP PHASE 3 -->
+    <section class="slide" data-title="Roadmap – Phase 3">
+      <span class="pill">Roadmap</span>
+      <h1>Phase 3 — Long‑term (3 months)</h1>
+      <ul class="ul">
+        <li>School partnerships & dashboards</li>
+        <li>AI tutoring & advanced gamification</li>
+        <li>Enterprise features (SSO, SIS/LMS)</li>
+      </ul>
+      <div class="footer"><span>Target: institutional adoption & defensibility.</span><span></span></div>
+    </section>
+
+    <!-- 19. MARKET & REVENUE -->
+    <section class="slide" data-title="Market & Revenue">
+      <span class="pill">Market & Revenue</span>
+      <h1>📊 Market & Revenue Potential</h1>
+      <div class="two-col">
+        <div>
+          <ul class="ul">
+            <li><b>Target</b>: 2.5M+ CBSE Class 10 students</li>
+            <li><b>Streams</b>: subscriptions, school licenses, premium unlocks</li>
+            <li><b>Projection</b>: ₹50–500 lakhs annually (range by penetration)</li>
+            <li><b>Expansion</b>: other classes & boards</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card"><h4>Pricing</h4><p>₹299/month • ₹2,999/year; school tiering by seats & features.</p></div>
+          <div class="card" style="margin-top:10px"><h4>KPIs</h4><p>DAU/WAU, ARPU, conversion to annual, retention (D30, D90), % school seats.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Outcome: clear unit economics & growth levers.</span><span></span></div>
+    </section>
+
+    <!-- 20. GTM PLAN -->
+    <section class="slide" data-title="GTM Plan">
+      <span class="pill">Go‑to‑Market</span>
+      <h1>🚀 GTM Plan (Consumer + Schools)</h1>
+      <div class="grid">
+        <div class="card"><h4>Freemium Engine</h4><p>SEO landing pages for chapters/PYQs; in‑app upsell moments.</p></div>
+        <div class="card"><h4>Influencer EDU</h4><p>Collabs with CBSE educators on YouTube/Telegram; affiliate codes.</p></div>
+        <div class="card"><h4>Referral Loops</h4><p>Give 1 month, get 1 month; school‑level referral bonuses.</p></div>
+        <div class="card"><h4>School Outreach</h4><p>City pilots, teacher champions, free term pilots → paid seats.</p></div>
+        <div class="card"><h4>Partnerships</h4><p>Coaching classes, bookstores, device OEMs, telco bundles.</p></div>
+        <div class="card"><h4>Seasonality</h4><p>Exam calendars drive campaigns: revision sprints, mock‑athons.</p></div>
+      </div>
+      <div class="footer"><span>Motion: product‑led + partnerships; localised playbooks.</span><span></span></div>
+    </section>
+
+    <!-- 21. OPS & RISK -->
+    <section class="slide" data-title="Operations & Risk">
+      <span class="pill">Execution</span>
+      <h1>Operations, Quality & Risk</h1>
+      <div class="grid">
+        <div class="card"><h4>Uptime & Scale</h4><p>CDN, autoscale workers, observability, SLOs, on‑call.</p></div>
+        <div class="card"><h4>Content QA</h4><p>Expert rubric reviews; appeals; continuous improvement.</p></div>
+        <div class="card"><h4>Data Governance</h4><p>Consent, age gating, deletion/exports, regional storage.</p></div>
+        <div class="card"><h4>Academic Integrity</h4><p>Anti‑cheat, randomisation, camera checks in mocks.</p></div>
+        <div class="card"><h4>Support</h4><p>Help centre, chat support, teacher success playbooks.</p></div>
+        <div class="card"><h4>Roadmap Hygiene</h4><p>Quarterly OKRs; impact vs effort; guardrail metrics.</p></div>
+      </div>
+      <div class="footer"><span>Outcome: resilient operations with trust baked‑in.</span><span></span></div>
+    </section>
+
+    <!-- 22. SUMMARY / CTA -->
+    <section class="slide" data-title="Summary">
+      <span class="pill">Wrap‑up</span>
+      <h1>From Demo → Production Platform</h1>
+      <h2>Personalised practice • Social motivation • Institutional scale</h2>
+      <ul class="ul">
+        <li>Ship Phase 1 in 2 weeks • Monetise in Month 1 • Win schools by Month 3</li>
+        <li>Focus KPIs: retention, premium conversion, school seat adoption</li>
+        <li>Next: build pilot, line up 3 school partners, launch exam‑season push</li>
+      </ul>
+      <div class="footer"><span>Questions? Use TOC (☰) or print (⎙) for PDF.</span><span></span></div>
+    </section>
+
+  </main>
+
+  <dialog id="toc">
+    <h3>Table of Contents</h3>
+    <div class="toc-grid" id="toc-items"></div>
+  </dialog>
+
+  <div class="hint">Navigate with ← / → • G to open TOC • P to print</div>
+
+  <script>
+    const slides=[...document.querySelectorAll('.slide')];
+    let idx=0;
+
+    function sync(){
+      slides.forEach((s,i)=>s.style.display = i===idx? 'flex':'none');
+      document.getElementById('page').textContent = (idx+1);
+      const prog = (idx+1)/slides.length; document.getElementById('progress').style.transform = `scaleX(${prog})`;
+      history.replaceState(null, '', `#${idx}`);
+      renderDots();
+    }
+    function next(){ idx = Math.min(idx+1, slides.length-1); sync(); }
+    function prev(){ idx = Math.max(idx-1, 0); sync(); }
+
+    // Controls
+    document.getElementById('btn-next').onclick=next;
+    document.getElementById('btn-prev').onclick=prev;
+    document.getElementById('btn-print').onclick=()=>window.print();
+
+    // Keyboard
+    window.addEventListener('keydown', e=>{
+      if(e.key==='ArrowRight') next();
+      if(e.key==='ArrowLeft') prev();
+      if(e.key.toLowerCase()==='p') window.print();
+      if(e.key.toLowerCase()==='g') openTOC();
+    });
+
+    // Dots footer per slide
+    function renderDots(){
+      slides.forEach((s, i)=>{
+        let f = s.querySelector('.footer');
+        if(!f) return;
+        let d = f.querySelector('.dots');
+        if(!d){ d = document.createElement('div'); d.className='dots'; f.appendChild(d); }
+        d.innerHTML='';
+        for(let k=0;k<slides.length;k++){
+          const dot=document.createElement('div');
+          dot.className='dot'+(k===idx?' active':'');
+          dot.title=`${k+1}`;
+          dot.onclick=()=>{ idx=k; sync(); };
+          d.appendChild(dot);
+        }
+      })
+    }
+
+    // TOC
+    function openTOC(){
+      const toc=document.getElementById('toc');
+      const grid=document.getElementById('toc-items');
+      grid.innerHTML='';
+      slides.forEach((s,i)=>{
+        const t = s.dataset.title || s.querySelector('h1')?.textContent || `Slide ${i+1}`;
+        const el=document.createElement('div');
+        el.className='toc-item';
+        el.textContent = `${String(i+1).padStart(2,'0')} — ${t}`;
+        el.onclick=()=>{ idx=i; toc.close(); sync(); };
+        grid.appendChild(el);
+      });
+      toc.showModal();
+    }
+    document.getElementById('btn-toc').onclick=openTOC;
+
+    // Init from hash
+    const h = Number(location.hash.replace('#',''));
+    if(!Number.isNaN(h) && h>=0 && h<slides.length) idx=h;
+    sync();
+  </script>
+</body>
+</html>
